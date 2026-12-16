@@ -265,7 +265,7 @@ function work(){
     if(i<n){const k=setKg(en,i);const c=setCmp(k,en.r[i],pv,i);
       rows.push(`<div class="set ${V.fresh===x.id+'|'+e.id+'|'+i?'new':''}"><span class="n">${lab}</span><div class="sv"><span class="v num">${en.r[i]}<small>tekrar · ${fk(k)} kg</small></span><span class="pv num">${p?pvLbl+': '+p:'Önceki kayıt yok'}</span></div><span class="cmp ${c}" title="${CMPL[c]}" aria-label="${CMPL[c]}"></span><button class="x" data-a="delset" data-v="${i}" aria-label="${lab} sil">${I.x}</button></div>`)}
     else if(i===n){const key=x.id+'|'+e.id+'|'+i;if(V.repKey!==key){V.repKey=key;V.rep=pv&&pv.r[i]!=null?pv.r[i]:e.reps}
-      rows.push(`<div class="set cur"><div class="chd"><span class="n">${i<e.sets?'Set '+(i+1):'Ekstra set'} · hedef ${e.reps}</span><span class="pvbox num">${p?pvLbl+': '+p:'Önceki kayıt yok'}</span></div><div class="rep"><button data-a="rep" data-v="-1" aria-label="Bir tekrar az">${I.minus}</button><button class="repv num" id="repv" data-a="pad" data-v="rep" aria-live="polite" aria-label="Tekrar: ${V.rep}. Dokun, yaz">${V.rep}<small>tekrar</small></button><button data-a="rep" data-v="1" aria-label="Bir tekrar fazla">${I.plus}</button></div></div>`)}
+      rows.push(`<div class="set cur"><div class="chd"><span class="n">${i<e.sets?'Set '+(i+1):'Ekstra set'} · hedef ${e.reps}</span><span class="pvbox num">${p?pvLbl+': '+p:'Önceki kayıt yok'}</span></div><div class="rep"><button data-a="rep" data-v="-1" aria-label="Bir tekrar az">${I.minus}</button><label class="repv" id="repv"><input class="repin num" id="repin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" value="${V.rep}" aria-label="Tekrar sayısı"><small>tekrar</small></label><button data-a="rep" data-v="1" aria-label="Bir tekrar fazla">${I.plus}</button></div></div>`)}
     else rows.push(`<div class="set fut"><span class="n">${lab}</span><div class="sv"><span class="v num">${pv&&pv.r[i]!=null?pv.r[i]:e.reps}<small>${pv&&pv.r[i]!=null?'tekrar yapmıştın':'hedef'}</small></span><span class="pv num">${p?pvLbl+': '+p:'hedef '+e.reps+' tekrar'}</span></div><span></span><span></span></div>`);
   }
   const planDone=n>=e.sets;
@@ -284,7 +284,7 @@ ${e.tag?`<div class="tag">${esc(e.tag)}</div>`:''}<h1 class="exname">${esc(e.nam
 <div class="last">${lastTxt}</div></div></section>
 <section class="band" data-day="${x.d}"><div class="in">
 <div class="lbl">Ağırlık</div>
-<div class="kg"><button class="step" data-a="kg" data-v="-2.5" aria-label="2,5 kg azalt">−2,5</button><div class="kgbox" id="kgbox"><button class="kgin num${kgv==null?' kgnil':''}" id="kgin" data-a="pad" data-v="kg" data-val="${kgv==null?'':kgv}" aria-label="Ağırlık: ${kgv==null?'boş':fk(kgv)+' kg'}. Dokun, yaz">${kgv==null?'0':fk(kgv)}</button><span>kg</span></div><button class="step" data-a="kg" data-v="2.5" aria-label="2,5 kg artır">+2,5</button></div>
+<div class="kg"><button class="step" data-a="kg" data-v="-2.5" aria-label="2,5 kg azalt">−2,5</button><label class="kgbox" id="kgbox"><input class="kgin num" id="kgin" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${kgv==null?'':fk(kgv)}" placeholder="0" aria-label="Ağırlık (kg)"><span>kg</span></label><button class="step" data-a="kg" data-v="2.5" aria-label="2,5 kg artır">+2,5</button></div>
 ${kgNote}
 <div class="sets">${rows.join('')}</div>
 ${primary}<div class="row3">${row}</div>${nxt?`<p class="nextup">Sıradaki: <b>${esc(nxt.name)}</b> · ${nxt.sets} × ${nxt.reps}</p>`:''}
@@ -527,7 +527,7 @@ function startDay(){
   openSes(id);V.edit=false;save(x);V.v='work';render();scrollTo(0,0);
 }
 function nextIdx(x){const o=x.order;const pend=o.map((id,i)=>[id,i]).filter(([id])=>!exDone(x,id));if(!pend.length)return -1;const a=pend.find(([,i])=>i>x.i);return (a||pend[0])[1]}
-function readKg(){const el=$('#kgin');if(!el||el.dataset.val==='')return null;const v=parseFloat(String(el.dataset.val).replace(',','.'));return isFinite(v)&&v>=0&&v<2000?Math.round(v*100)/100:null}
+function readKg(){const el=$('#kgin');if(!el)return null;const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)&&v>=0&&v<2000?Math.round(v*100)/100:null}
 function backupText(){return JSON.stringify({app:'kutle-sanati',v:1,at:new Date().toISOString(),cfg:S.cfg,s:S.s})}
 function markBackup(){try{localStorage.setItem(KB,String(Date.now()))}catch(e){}}
 function importText(txt){
@@ -538,80 +538,32 @@ function importText(txt){
   keep();render(true);toast(n?`${n} seans yüklendi`:'Yeni kayıt yoktu, her şey güncel');
 }
 document.addEventListener('change',ev=>{
+  if(ev.target.id==='kgin'){const x=ses(V.sid);if(!x)return;const id=x.order[x.i];const v=readKg();if(v==null)return;const en=ent(x,id);if(en.kg!==v){en.kg=v;save(x)}}
+  if(ev.target.id==='repin')ev.target.value=V.rep;
   if(ev.target.id==='impfile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;f.text().then(importText).catch(()=>toast('Dosya okunamadı'));ev.target.value=''}
 });
 document.addEventListener('pointerdown',ev=>{const pk=$('#expick');if(pk&&pk.classList.contains('open')&&!pk.contains(ev.target))exOpen(false)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#expick.open')){exOpen(false);$('#expick .pickbtn').focus()}});
-document.addEventListener('keydown',ev=>{if(!V.pad||!$('#layer .pad'))return;const k=ev.key;
-  if(/^[0-9]$/.test(k)){padKey(k);ev.preventDefault()}else if(k===','||k==='.'){padKey(',');ev.preventDefault()}else if(k==='Backspace'){padKey('del');ev.preventDefault()}else if(k==='Enter'){padOk(false);ev.preventDefault()}else if(k==='Tab'){padField(V.pad.f==='kg'&&V.pad.hasRep?'rep':'kg');ev.preventDefault()}});
-function setDone(x){if(!x)return;audioOn();const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);const kg=readKg();
-    if(kg==null){toast('Önce ağırlığı yaz (vücut ağırlığı için 0)');M()&&M().shake($('#kgbox'));buzz([40,40,40]);padOpen('kg');return}
-    act(x,y=>{const en=ent(y,id);const old=num(en.kg)!=null?en.kg:kg;const kk=Array.isArray(en.k)?en.k.slice(0,en.r.length):[];while(kk.length<en.r.length)kk.push(old);en.k=kk.map(v=>num(v)!=null?v:old);en.k.push(kg);en.kg=kg;en.r.push(V.rep);en.skip=false;V.fresh=y.id+'|'+id+'|'+(en.r.length-1);if(en.r.length>=e.sets)en.done=true;
-      if(!V.edit&&y.st==='live')y.rest={t0:Date.now(),min:e.rest[0],max:e.rest[1]}},null);
-    V.extra=null;buzz(25);
-    if(!V.edit&&x.st==='live')scheduleBeep(e.rest[0]);
-    const en=x.ex[id];toast(`${en.r.length>e.sets?'Ekstra set':'Set '+en.r.length} kaydedildi`,true);}
-
-/* ---------- tuş takımı: ağırlık ve tekrar, telefon klavyesi açılmadan ---------- */
-function padCtx(){const x=ses(V.sid);if(!x||x.i<0)return null;const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);if(!e)return null;const en=ent(x,id);const n=en.r.length;const extraOpen=V.extra===x.id+'|'+id;const hasRep=n<e.sets||extraOpen;return {x,id,e,en,n,hasRep,pv:prev(id,x.w,x.d)}}
-function padOpen(f){const c=padCtx();if(!c)return;const kg=readKg();
-  V.pad={f:f==='rep'&&c.hasRep?'rep':'kg',kg:kg==null?'':fk(kg),rep:String(V.rep??c.e.reps),fresh:true,hasRep:c.hasRep};
-  const setLbl=c.n<c.e.sets?'Set '+(c.n+1):'Ekstra set';
-  sheet(`<div class="pad">
-<div class="pad-hd"><b>${esc(c.e.name)}</b><span class="num">${c.hasRep?setLbl+' · hedef '+c.e.reps:'Hareketin ağırlığı'}</span></div>
-<div class="pad-f${c.hasRep?'':' one'}"><button class="pf" data-a="pf" data-v="kg"><span>Ağırlık</span><b class="num" id="pdkg"></b></button>${c.hasRep?`<button class="pf" data-a="pf" data-v="rep"><span>Tekrar</span><b class="num" id="pdrep"></b></button>`:''}</div>
-<div class="pad-q" id="pdq"></div>
-<div class="pad-k">${['1','2','3','4','5','6','7','8','9',',','0','del'].map(k=>`<button class="num" data-a="pk" data-v="${k}" ${k==='del'?'aria-label="Sil"':''}>${k==='del'?sv('<path d="M9 5h11v14H9l-6-7z"/><path d="m12 9 5 6M17 9l-5 6"/>',2):k}</button>`).join('')}</div>
-<div class="pad-b${c.hasRep?'':' one'}"><button class="soft" data-a="padok">Tamam</button>${c.hasRep?`<button class="primary" data-a="padset">${V.edit?'Seti kaydet':'Seti bitir'}</button>`:''}</div>
-</div>`);
-  padPaint();buzz(6);
-}
-function padPaint(){const P_=V.pad;if(!P_)return;const c=padCtx();
-  const a=$('#pdkg'),b=$('#pdrep');
-  if(a)a.innerHTML=`${P_.kg===''?'<i>0</i>':esc(P_.kg)}<small>kg</small>`;
-  if(b)b.innerHTML=`${P_.rep===''?'<i>0</i>':esc(P_.rep)}<small>tekrar</small>`;
-  document.querySelectorAll('#layer .pf').forEach(el=>{const on=el.dataset.v===P_.f;el.classList.toggle('on',on);el.classList.toggle('fresh',on&&P_.fresh);el.setAttribute('aria-pressed',on)});
-  const cm=$('#layer .pad-k [data-v=","]');if(cm)cm.disabled=P_.f!=='kg';
-  const q=$('#pdq');if(q&&c){let h='';
-    if(P_.f==='kg'){const pk=c.pv?setKg(c.pv,Math.min(c.n,c.pv.r.length-1)):null;h=`<button data-a="pq" data-v="-2.5">−2,5</button><button data-a="pq" data-v="2.5">+2,5</button>${pk!=null?`<button data-a="pq" data-v="last" class="w">Geçen: ${fk(pk)} kg</button>`:'<button data-a="pq" data-v="0" class="w">Vücut ağırlığı (0)</button>'}`}
-    else{const pr=c.pv&&c.pv.r[c.n]!=null?c.pv.r[c.n]:null;h=`<button data-a="pq" data-v="-1">−1</button><button data-a="pq" data-v="1">+1</button><button data-a="pq" data-v="${pr!=null?'lastr':'goal'}" class="w">${pr!=null?'Geçen: '+pr+' tekrar':'Hedef: '+c.e.reps}</button>`}
-    q.innerHTML=h}
-}
-function padField(f){if(!V.pad)return;if(f==='rep'&&!V.pad.hasRep)return;V.pad.f=f;V.pad.fresh=true;padPaint();buzz(4)}
-function padKey(k){const P_=V.pad;if(!P_)return;const f=P_.f;let v=P_[f];
-  if(k==='del'){v=P_.fresh?'':v.slice(0,-1)}
-  else if(k===','){if(f!=='kg')return;if(P_.fresh)v='0';if(v.includes(','))return;v=(v===''?'0':v)+','}
-  else{if(P_.fresh)v='';if(v==='0')v='';const cand=v+k;
-    if(f==='rep'){if(Number(cand)>100)return}
-    else{const [ip,dp]=cand.split(',');if(ip.length>4||(dp&&dp.length>2)||Number(cand.replace(',','.'))>=2000)return}
-    v=cand}
-  P_[f]=v;P_.fresh=false;padPaint();buzz(4);
-}
-function padNum(f){const v=V.pad[f];if(v===''||v===',')return null;const n=Number(v.replace(',','.'));return isFinite(n)?n:null}
-function padQuick(q){const P_=V.pad,c=padCtx();if(!P_||!c)return;
-  if(P_.f==='kg'){let n=padNum('kg');
-    if(q==='last'){const pk=c.pv?setKg(c.pv,Math.min(c.n,c.pv.r.length-1)):null;n=pk}
-    else if(q==='0')n=0;
-    else n=Math.max(0,Math.round(((n??(c.pv?c.pv.kg:0)??0)+Number(q))*100)/100);
-    P_.kg=n==null?'':fk(n)}
-  else{let n=padNum('rep');
-    if(q==='lastr')n=c.pv&&c.pv.r[c.n]!=null?c.pv.r[c.n]:c.e.reps;else if(q==='goal')n=c.e.reps;else n=Math.max(0,Math.min(100,(n??c.e.reps)+Number(q)));
-    P_.rep=String(n)}
-  P_.fresh=true;padPaint();buzz(6);M()&&M().bump($(P_.f==='kg'?'#pdkg':'#pdrep'));
-}
-function padOk(finish){const P_=V.pad,c=padCtx();if(!P_||!c){sheet('');return}
-  const kg=padNum('kg');
-  if(finish&&kg==null){padField('kg');M()&&M().shake($('#pdkg'));buzz([40,40,40]);toast('Önce ağırlığı yaz (vücut ağırlığı için 0)');return}
-  if(P_.hasRep){const r=padNum('rep');if(r!=null)V.rep=Math.max(0,Math.min(100,Math.round(r)))}
-  if(kg!=null&&kg<2000&&c.en.kg!==kg){c.en.kg=Math.round(kg*100)/100;save(c.x)}
-  V.pad=null;sheet('');render(true);
-  if(finish)setDone(c.x);
-}
-
+document.addEventListener('keydown',ev=>{if((ev.target.id==='kgin'||ev.target.id==='repin')&&ev.key==='Enter')ev.target.blur()});
+/* klavye açıkken: alan, tekrar ve Seti bitir klavyenin üstünde görünür kalsın; alttaki sabit çubuklar gizlensin */
+const isNumIn=el=>el&&(el.id==='kgin'||el.id==='repin');
+let kbT=null;
+function kbFit(){const a=document.activeElement;if(!isNumIn(a))return;const row=$('.kg');if(!row)return;
+  const vv=window.visualViewport;const top=row.getBoundingClientRect().top;const want=12;
+  const btn=$('#pbtn');const vh=vv?vv.height:innerHeight;
+  // ağırlık satırını üste al; Seti bitir zaten sığıyorsa kıpırdatma
+  if(btn){const b=btn.getBoundingClientRect();const vtop=vv?vv.offsetTop:0;if(top>=vtop+4&&b.bottom<=vtop+vh-8)return}
+  scrollBy({top:top-(vv?vv.offsetTop:0)-want,behavior:'auto'})}
+document.addEventListener('focusin',ev=>{if(!isNumIn(ev.target))return;clearTimeout(kbT);document.body.classList.add('kbd');
+  const el=ev.target;setTimeout(()=>{try{el.setSelectionRange(0,el.value.length)}catch(e){}},0);
+  setTimeout(kbFit,60);setTimeout(kbFit,350)});
+document.addEventListener('focusout',ev=>{if(!isNumIn(ev.target))return;kbT=setTimeout(()=>{if(!isNumIn(document.activeElement))document.body.classList.remove('kbd')},120)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(isNumIn(document.activeElement))kbFit()});
+document.addEventListener('input',ev=>{if(ev.target.id!=='repin')return;const t=ev.target.value.replace(/[^0-9]/g,'').slice(0,3);if(t!==ev.target.value)ev.target.value=t;if(t!=='')V.rep=Math.min(100,Number(t))});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,v=b.dataset.v;
-  if(a==='shclose'){if(b.classList.contains('sheet')&&ev.target!==b)return;V.pad=null;sheet('');return}
+  if(a==='shclose'){if(b.classList.contains('sheet')&&ev.target!==b)return;sheet('');return}
   const x=ses(V.sid);
   switch(a){
   case 'go':go(v);break;
@@ -625,15 +577,14 @@ document.addEventListener('click',ev=>{
   case 'resume':{const l=liveSes();if(l){openSes(l.id);V.edit=false;V.v='work';render();scrollTo(0,0)}break}
   case 'sum':openSes(v);sheet('');V.v='sum';render();scrollTo(0,0);break;
   case 'kg':{if(!x)break;const id=x.order[x.i];const en=ent(x,id);const cur=readKg()??(prev(id,x.w,x.d)||{}).kg??0;en.kg=Math.max(0,Math.round((cur+Number(v))*100)/100);save(x);render(true);M()&&M().bump($('#kgin'));buzz(6);break}
-  case 'rep':{V.rep=Math.max(0,Math.min(100,(V.rep||0)+Number(v)));const rv=$('#repv');rv.innerHTML=V.rep+'<small>tekrar</small>';M()&&M().bump(rv);buzz(6);break}
-  case 'setdone':setDone(x);break;
-  case 'pad':padOpen(v);break;
-  case 'pf':padField(v);break;
-  case 'pk':padKey(v);break;
-  case 'pq':padQuick(v);break;
-  case 'padok':padOk(false);break;
-
-  case 'padset':padOk(true);break;
+  case 'rep':{V.rep=Math.max(0,Math.min(100,(V.rep||0)+Number(v)));const ri=$('#repin');if(ri)ri.value=V.rep;M()&&M().bump(ri);buzz(6);break}
+  case 'setdone':{if(!x)break;audioOn();const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);const kg=readKg();
+    if(kg==null){toast('Önce ağırlığı yaz (vücut ağırlığı için 0)');M()&&M().shake($('#kgbox'));buzz([40,40,40]);$('#kgin').focus();break}
+    act(x,y=>{const en=ent(y,id);const old=num(en.kg)!=null?en.kg:kg;const kk=Array.isArray(en.k)?en.k.slice(0,en.r.length):[];while(kk.length<en.r.length)kk.push(old);en.k=kk.map(v=>num(v)!=null?v:old);en.k.push(kg);en.kg=kg;en.r.push(V.rep);en.skip=false;V.fresh=y.id+'|'+id+'|'+(en.r.length-1);if(en.r.length>=e.sets)en.done=true;
+      if(!V.edit&&y.st==='live')y.rest={t0:Date.now(),min:e.rest[0],max:e.rest[1]}},null);
+    V.extra=null;buzz(25);
+    if(!V.edit&&x.st==='live')scheduleBeep(e.rest[0]);
+    const en=x.ex[id];toast(`${en.r.length>e.sets?'Ekstra set':'Set '+en.r.length} kaydedildi`,true);break}
   case 'delset':{if(!x)break;const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);act(x,y=>{const en=ent(y,id);en.r.splice(Number(v),1);if(Array.isArray(en.k))en.k.splice(Number(v),1);en.done=en.r.length>=e.sets},'Set silindi');V.repKey='';render(true);break}
   case 'extra':if(!x)break;V.extra=x.id+'|'+x.order[x.i];V.repKey='';render(true);break;
   case 'next':{if(!x)break;act(x,y=>{const en=ent(y,y.order[y.i]);if(en.r.length)en.done=true;y.i=nextIdx(y)});V.repKey='';V.extra=null;render();scrollTo(0,0);break}
