@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kütle Sanatı</title>
+<meta name="claude:search" content="A three-day gym workout tracker for a fixed 12-week program (Tuesday, Thursday, Sunday). You start the day's session, log weight and reps one exercise at a time, finish a set to start the rest timer, and see a day summary with new records and a weekly progress chart. Styled after rubber weight plates: each training day has its own plate colour, red, blue or yellow. Also called a training log or lifting notebook.">
+<meta name="description" content="Salı, Perşembe, Pazar antrenman defteri: ağırlık ve tekrar kaydı, dinlenme sayacı, haftalık gelişim.">
+<meta name="theme-color" content="#D3263A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kütle Sanatı">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><p class="band">Kütle Sanatı açılıyor…</p></div>
+<nav class="tabs" id="tabs" aria-label="Bölümler" hidden><div class="in">
+<button data-a="go" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Bugün</button>
+<button data-a="go" data-v="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg>Gelişim</button>
+<button data-a="go" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ayarlar</button>
+</div></nav>
+<div id="layer"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="vendor/anime-4.5.0.umd.min.js"></script>
+<script src="vendor/countUp-2.10.1.umd.js"></script>
+<script type="module">import autoAnimate from './vendor/auto-animate-0.10.2.mjs';window.autoAnimate=autoAnimate;window.Motion&&window.Motion.autoList(document.getElementById('toasts'));</script>
+<script src="animations.js"></script>
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
