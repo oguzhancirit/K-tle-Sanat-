@@ -284,7 +284,7 @@ ${e.tag?`<div class="tag">${esc(e.tag)}</div>`:''}<h1 class="exname">${esc(e.nam
 <div class="last">${lastTxt}</div></div></section>
 <section class="band" data-day="${x.d}"><div class="in">
 <div class="lbl">Ağırlık</div>
-<div class="kg"><button class="step" data-a="kg" data-v="-2.5" aria-label="2,5 kg azalt">−2,5</button><div class="kgbox" id="kgbox"><button class="kgin num${kgv==null?' empty':''}" id="kgin" data-a="pad" data-v="kg" data-val="${kgv==null?'':kgv}" aria-label="Ağırlık: ${kgv==null?'boş':fk(kgv)+' kg'}. Dokun, yaz">${kgv==null?'0':fk(kgv)}</button><span>kg</span></div><button class="step" data-a="kg" data-v="2.5" aria-label="2,5 kg artır">+2,5</button></div>
+<div class="kg"><button class="step" data-a="kg" data-v="-2.5" aria-label="2,5 kg azalt">−2,5</button><div class="kgbox" id="kgbox"><button class="kgin num${kgv==null?' kgnil':''}" id="kgin" data-a="pad" data-v="kg" data-val="${kgv==null?'':kgv}" aria-label="Ağırlık: ${kgv==null?'boş':fk(kgv)+' kg'}. Dokun, yaz">${kgv==null?'0':fk(kgv)}</button><span>kg</span></div><button class="step" data-a="kg" data-v="2.5" aria-label="2,5 kg artır">+2,5</button></div>
 ${kgNote}
 <div class="sets">${rows.join('')}</div>
 ${primary}<div class="row3">${row}</div>${nxt?`<p class="nextup">Sıradaki: <b>${esc(nxt.name)}</b> · ${nxt.sets} × ${nxt.reps}</p>`:''}
