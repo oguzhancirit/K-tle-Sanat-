@@ -30,4 +30,12 @@ GitHub Pages için: Settings > Pages > Branch seçilir, kök klasör.
 
 ## Hareket
 
+Kullanılan efektler:
+
+- Gün adı değişince harfler alttan yaylanarak yuvarlanır; Gelişim'deki hareket seçicisinde eski ad yukarı çıkar, yenisi gelir.
+- Segment seçicilerde (gün, Haftalık/Aylık, Kilo/Tekrar/Hacim, Ayarlar > Hareket) seçim arka planı yeni konuma kayar; alt menüdeki çizgi de sekmeler arasında kayar ve seçilen simge kısa bir yaylanma yapar.
+- Hareket seçici açılır liste: satırlar küçükten büyüyerek sırayla gelir, seçim işareti yaylanarak belirir.
+- Bu hafta yapılmış hareketlerin yanındaki işaret daire olarak büyür, tik çizilerek gelir.
+- Seans özetinde "tamam" kelimesinin altına el yazısı bir işaret çizgisi çekilir.
+
 Geçişler 200–500 ms, sürekli dönen süs animasyonu yok. Cihazda "Hareketi Azalt" açıksa ya da Ayarlar > Hareket "Kapalı" ise her şey animasyonsuz, doğrudan son hâliyle gösterilir.

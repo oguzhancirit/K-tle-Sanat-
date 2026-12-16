@@ -41,6 +41,7 @@ const I={
   star:sv('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor" stroke="none"/>'),
   menu:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   back:sv('<path d="M15 5l-7 7 7 7"/>'),
+  chev:sv('<path d="m6 9 6 6 6-6"/>'),
   list:sv('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
 };
 
@@ -229,13 +230,13 @@ function home(){
   const ask=!S.cfg?`<div class="card" style="background:rgba(0,0,0,.16);color:inherit"><p style="font-weight:600">Programın kaçıncı haftasındasın?</p><div class="r"><button class="ico" style="background:rgba(0,0,0,.18)" data-a="wk" data-v="-1" aria-label="Bir hafta geri">${I.minus}</button><b class="big num">${curWeek()}</b><button class="ico" style="background:rgba(0,0,0,.18)" data-a="wk" data-v="1" aria-label="Bir hafta ileri">${I.plus}</button><button class="tbtn" style="background:var(--on);color:var(--day);padding:0 18px" data-a="wkok">Kaydet</button></div></div>`:'';
   const order=pl.map(e=>{const pv=prev(e.id,w,d);const en=x&&x.ex&&x.ex[e.id];const has=en&&en.r&&en.r.length;
     const t=has?`bugün ${fk(en.kg)} kg · ${en.r.join(' / ')}`:en&&en.skip?'atlandı':pv?`son ${fk(pv.kg)} kg`:'';
-    return `<li class="${has?'dn':''}"><span class="nm">${esc(e.name)}${e.tag?` <span class="mut">· ${esc(e.tag)}</span>`:''}</span><span class="t num">${e.sets} × ${e.reps}</span><span class="ln2 num">${restTxt(e.rest)} dinlenme${t?' · '+t:''}</span></li>`}).join('');
+    return `<li class="${has?'dn':''}">${has?`<i class="sck" aria-hidden="true"><svg viewBox="0 0 20 20"><path pathLength="1" d="M5.8 10.4l2.8 2.8L14.4 7.4"/></svg></i>`:''}<span class="nm">${esc(e.name)}${e.tag?` <span class="mut">· ${esc(e.tag)}</span>`:''}</span><span class="t num">${e.sets} × ${e.reps}</span><span class="ln2 num">${restTxt(e.rest)} dinlenme${t?' · '+t:''}</span></li>`}).join('');
   const wk=DAYS.map(k=>{const xx=ses(sid(w,k));const done=isDone(w,k);const lv=xx&&xx.st==='live';
     return `<button class="wd ${done?'fin':''} ${lv?'lv':''} ${k===d?'sel':''}" style="--dc:${DCOL[k]};--oc:${DON[k]}" data-a="pick" data-v="${k}" aria-pressed="${k===d}"><span class="dot">${done?I.check:''}</span><span class="lb">${P[k].name}</span><span class="sm">${done&&xx.t0&&xx.t1?fmtDur(xx.t1-xx.t0):done?'tamam':lv?'sürüyor':'sırada'}</span></button>`}).join('');
   return `<section class="hero band" data-day="${d}"><div class="in">
 <div class="top"><span class="brand">Kütle Sanatı</span><button class="tbtn" data-a="weeksheet">Hafta ${w}</button></div>
 ${ask}
-<div class="daytabs" role="tablist">${DAYS.map(k=>`<button class="${k===d?'on':''}" role="tab" aria-selected="${k===d}" data-a="pick" data-v="${k}">${P[k].name}${isDone(w,k)?`<span class="ok">${I.check}</span>`:''}</button>`).join('')}</div>
+<div class="daytabs" role="tablist" data-thumb="day">${DAYS.map(k=>`<button class="${k===d?'on':''}" role="tab" aria-selected="${k===d}" data-a="pick" data-v="${k}">${P[k].name}${isDone(w,k)?`<span class="ok">${I.check}</span>`:''}</button>`).join('')}</div>
 <h1 class="dayname">${P[d].name}</h1>
 <p class="focus">${P[d].focus}</p>
 <div class="stage"><div class="meter"><b class="num">${nd}<small>/${pl.length}</small></b><div class="mbar"><i style="width:${Math.round(nd/pl.length*100)}%"></i></div><span>hareket bu hafta</span></div>${plateSvg(states,'KÜTLE SANATI',`HAFTA ${w} · ${P[d].name.toLocaleUpperCase('tr')}`)}</div>
@@ -307,7 +308,7 @@ function summary(){
   const dur=x.t0&&x.t1?fmtDur(x.t1-x.t0):null;
   return `<section class="sum band" data-day="${x.d}"><div class="in">
 <div class="top"><button class="ico" style="background:rgba(0,0,0,.14)" data-a="home" aria-label="Ana ekran">${I.back}</button><span class="num" style="font-weight:700">Hafta ${x.w}</span></div>
-<h1>${P[x.d].name}<br>tamam</h1>
+<h1>${P[x.d].name}<br><span class="mk">tamam<svg viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15c38-7 82-10 126-8 22 1 44 3 66 6"/></svg></span></h1>
 <div class="dur">${dur?`<b class="num">${dur}</b><span>dinlenmeler dahil</span>`:`<span>Süre kaydı yok</span>`}</div>
 ${prs.length?`<div class="prs">${prs.map(t=>`<span>${I.star}Yeni rekor · ${t}</span>`).join('')}</div>`:''}
 </div>${barbellSvg(bars)}</section>
@@ -357,23 +358,29 @@ function gdata(){const d=progDay(),m=V.pm,ps=periods(m),id=V.ex,met=id==='all'?'
   const pts=[];ps.forEach((k,i)=>{const o=pval(d,m,k,id);if(o)pts.push({i,k,o,v:metv(o,met)})});
   if(!pts.some(q=>q.k===V.sel))V.sel=pts.length?pts[pts.length-1].k:null;
   return {d,m,ps,id,met,pts}}
+function lastKg(d,id){const L=doneList(d).map(x=>({x,e:x.ex&&x.ex[id]})).filter(o=>o.e&&Array.isArray(o.e.r)&&o.e.r.length&&num(o.e.kg)!=null).sort((a,b)=>sDate(b.x)-sDate(a.x));return L.length?{kg:maxKg(L[0].e),n:L.length}:null}
 function prog(){
   const d=progDay(),m=V.pm;const ids=[...ALL.values()].filter(e=>e.d===d).map(e=>e.id);
   if(V.ex!=='all'&&!ids.includes(V.ex))V.ex=ids[0];
   const w=curWeek(),maxW=maxWeek();const weeks=Array.from({length:maxW},(_,i)=>i+1);
   const att=`<div class="att" style="grid-template-columns:auto repeat(${maxW},30px)"><span class="lb"></span>${weeks.map(k=>`<span class="wk num ${k===w?'now':''}">${k}</span>`).join('')}${DAYS.map(dd=>`<span class="lb">${P[dd].name}</span>${weeks.map(k=>{const x=ses(sid(k,dd));const on=isDone(k,dd);const lv=x&&x.st==='live';return `<button class="c ${on?'on':lv?'lv':''}" style="--dc:${DCOL[dd]}" data-a="cell" data-v="${k}|${dd}" aria-label="Hafta ${k} ${P[dd].name}${on?', tamam':''}"></button>`}).join('')}`).join('')}</div>`;
-  const chips=`<button class="${V.ex==='all'?'on':''}" data-a="ex" data-v="all">Tüm gün</button>`+ids.map(id=>`<button class="${V.ex===id?'on':''}" data-a="ex" data-v="${id}">${esc(exLabel(id))}</button>`).join('');
+  const opts=[['all','Tüm gün',`${ids.length} hareketin toplam hacmi`]].concat(ids.map(id=>{const lk=lastKg(d,id);return [id,exLabel(id),lk?`son ${fk(lk.kg)} kg · ${lk.n} seans`:'henüz kayıt yok']}));
+  const curLbl=V.ex==='all'?'Tüm gün':exLabel(V.ex);
+  const chips=`<div class="pick" id="expick"><button class="pickbtn" data-a="exopen" aria-expanded="false" aria-controls="exlist"><span class="pk"><small>Hareket</small><b id="exlbl">${esc(curLbl)}</b></span><span class="pcv">${I.chev}</span></button>
+<div class="pickb" id="exlist" role="listbox" aria-label="Hareket seç"><div class="pki">${opts.map(([id,nm,sub],i)=>`<button class="pko" role="option" style="--i:${i}" aria-selected="${V.ex===id}" data-a="ex" data-v="${id}"><span class="pkn">${esc(nm)}<small>${sub}</small></span><span class="pkc">${I.check}</span></button>`).join('')}</div></div></div>`;
   const all=V.ex==='all';const nDone=DAYS.reduce((a,dd)=>a+weeks.filter(k=>isDone(k,dd)).length,0);
   return `<section class="band ptop" data-day="${d}"><div class="in"><h1>Gelişim</h1>
 <div class="dtabs">${DAYS.map(k=>`<button class="${k===d?'on':''}" style="--dc:${DCOL[k]};--oc:${DON[k]}" data-a="pdy" data-v="${k}" aria-pressed="${k===d}">${P[k].name}</button>`).join('')}</div>
-<div class="ctl"><div class="seg"><button class="${m==='w'?'on':''}" data-a="pm" data-v="w" aria-pressed="${m==='w'}">Haftalık</button><button class="${m==='m'?'on':''}" data-a="pm" data-v="m" aria-pressed="${m==='m'}">Aylık</button></div>
-<div class="seg s3">${['kg','rep','vol'].map(k=>`<button class="${(all?'vol':V.met)===k?'on':''}" data-a="met" data-v="${k}" ${all?'disabled':''} aria-pressed="${(all?'vol':V.met)===k}">${MET[k][0]}</button>`).join('')}</div></div>
-<div class="scroll" style="margin-top:12px"><div class="exch">${chips}</div></div>
+<div class="ctl"><div class="seg" data-thumb="pm"><button class="${m==='w'?'on':''}" data-a="pm" data-v="w" aria-pressed="${m==='w'}">Haftalık</button><button class="${m==='m'?'on':''}" data-a="pm" data-v="m" aria-pressed="${m==='m'}">Aylık</button></div>
+<div class="seg s3" data-thumb="met">${['kg','rep','vol'].map(k=>`<button class="${(all?'vol':V.met)===k?'on':''}" data-a="met" data-v="${k}" ${all?'disabled':''} aria-pressed="${(all?'vol':V.met)===k}">${MET[k][0]}</button>`).join('')}</div></div>
+${chips}
 <div class="ccard"><svg class="gchart anim" id="gchart" role="img" aria-label="Gelişim grafiği"></svg></div>
 <div class="rd" id="rd"></div>
 <div id="pst"></div></div></section>
 <section class="band"><div class="in"><div class="lede"><h2 class="h">Devamlılık</h2><span class="mut sm num">${nDone} seans</span></div><p class="mut sm" style="margin-bottom:8px">Boş bir daireye dokunarak geçmiş bir seansı elle girebilirsin.</p><div class="scroll">${att}</div></div></section>`;
 }
+function exOpen(o){const pk=$('#expick');if(!pk)return;const b=pk.querySelector('.pickbtn');b.setAttribute('aria-expanded',o);pk.classList.toggle('open',o);
+  if(o){M()&&M().grow(pk.querySelectorAll('.pko'));const sel=pk.querySelector('[aria-selected=true]');if(sel)setTimeout(()=>sel.focus({preventScroll:true}),60)}}
 let GX=null;
 function drawG(anim){
   const svg=$('#gchart');if(!svg)return;const g0=gdata();const {d,m,ps,id,met,pts}=g0;
@@ -429,7 +436,7 @@ function settings(){
 <div class="card"><h3>Hafta</h3><p>Programın kaçıncı haftasındasın? Her pazartesi kendiliğinden bir artar.</p>
 <div class="r"><button class="step ico" style="height:52px;width:52px" data-a="wk" data-v="-1" aria-label="Bir hafta geri">${I.minus}</button><span class="big num">${w}</span><button class="step ico" style="height:52px;width:52px" data-a="wk" data-v="1" aria-label="Bir hafta ileri">${I.plus}</button><button class="dk" data-a="wkok">Kaydet</button></div></div>
 <div class="card"><h3>Hareket</h3><p>Geçiş ve sayı animasyonları. “Sistem”, cihazdaki Hareketi Azalt ayarını izler.</p>
-<div class="seg s3" style="margin-top:12px">${[['sistem','Sistem'],['acik','Açık'],['kapali','Kapalı']].map(([k,t])=>`<button class="${mp===k?'on':''}" data-a="motion" data-v="${k}" aria-pressed="${mp===k}">${t}</button>`).join('')}</div></div>
+<div class="seg s3" style="margin-top:12px" data-thumb="motion">${[['sistem','Sistem'],['acik','Açık'],['kapali','Kapalı']].map(([k,t])=>`<button class="${mp===k?'on':''}" data-a="motion" data-v="${k}" aria-pressed="${mp===k}">${t}</button>`).join('')}</div></div>
 <div class="card"><h3>Yedek</h3><p>${nSes} seans kayıtlı. ${hasCloud?'Kayıtlar hesabınla da eşleşir.':'Kayıtlar yalnızca bu tarayıcıda durur; ara sıra yedek al.'} ${lb?`Son yedek: ${lb}.`:'Henüz yedek alınmadı.'}</p>
 <p style="margin-top:6px">${cloudHtml()}</p>
 <div class="r"><button class="dk" data-a="download">Dosya olarak indir</button><button class="soft" data-a="copy">Metni kopyala</button></div>
@@ -457,6 +464,8 @@ function toast(m,un){
   host.innerHTML=`<div class="toast ${un?'':'solo'}"><span>${esc(m)}</span>${un?'<button data-a="undo">Geri al</button>':''}</div>`;
   clearTimeout(tt);tt=setTimeout(()=>{host.innerHTML=''},un?5000:2600);
 }
+document.addEventListener('pointerdown',ev=>{const pk=$('#expick');if(pk&&pk.classList.contains('open')&&!pk.contains(ev.target))exOpen(false)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#expick.open')){exOpen(false);$('#expick .pickbtn').focus()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#layer .sheet'))sheet('')});
 
 /* ---------- render & tick ---------- */
@@ -479,6 +488,8 @@ function render(soft){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=V.v==='prog'||V.v==='set'?getComputedStyle(document.body).backgroundColor:DHEX[dd];
   if(ro){ro.disconnect();ro=null}
   if(V.v==='prog'){const nw=app.querySelector('.att .wk.now');if(nw){const sc=nw.closest('.scroll');sc.scrollLeft=Math.max(0,nw.offsetLeft-sc.clientWidth/2)}drawG(isNew&&(!M()||M().on()));let first=true;ro=new ResizeObserver(()=>{if(first){first=false;return}drawG(false)});ro.observe($('.ccard'))}
+  const ti=['home','prog','set'].indexOf(V.v);if(ti>=0){const pt=tabs.style.getPropertyValue('--ti');tabs.style.setProperty('--ti',ti);if(pt!==''&&Number(pt)!==ti&&M())M().pop(tabs.querySelectorAll('button')[ti])}
+  M()&&M().thumbs(app);
   if(M()&&!soft){if(isNew){M().enter(app,V.v);M().counts(app)}else if(exNew)M().swap(app)}
   if(V.fresh){const el=app.querySelector('.set.new');if(el&&M())M().fresh(el);V.fresh=null}
   const r=$('#rest');if(r&&x&&x.rest&&restSeen!==x.rest.t0){restSeen=x.rest.t0;M()&&M().restIn(r)}
@@ -530,6 +541,8 @@ document.addEventListener('change',ev=>{
   if(ev.target.id==='kgin'){const x=ses(V.sid);if(!x)return;const id=x.order[x.i];const v=readKg();if(v==null)return;const en=ent(x,id);if(en.kg!==v){en.kg=v;save(x)}}
   if(ev.target.id==='impfile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;f.text().then(importText).catch(()=>toast('Dosya okunamadı'));ev.target.value=''}
 });
+document.addEventListener('pointerdown',ev=>{const pk=$('#expick');if(pk&&pk.classList.contains('open')&&!pk.contains(ev.target))exOpen(false)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#expick.open')){exOpen(false);$('#expick .pickbtn').focus()}});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='kgin'&&ev.key==='Enter')ev.target.blur()});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
@@ -579,7 +592,10 @@ document.addEventListener('click',ev=>{
   case 'cell':{const [k,d]=v.split('|');const id=sid(Number(k),d);const ex=ses(id);openSes(id);
     if(ex&&hasSets(ex)){V.v=ex.st==='live'?'work':'sum';V.edit=false;render();scrollTo(0,0);break}
     const pl=plan(d,Number(k));const y=ex||{id,w:Number(k),d,st:'done',t0:null,t1:null,i:0,order:pl.map(e=>e.id),ex:{},rest:null,u:0};if(!ex)save(y);V.edit=true;V.v='work';render();scrollTo(0,0);toast(`Hafta ${k} ${P[d].name}: kayıtları gir`);break}
-  case 'ex':V.ex=v;V.sel=null;render(true);drawG(true);break;
+  case 'exopen':exOpen(b.getAttribute('aria-expanded')!=='true');break;
+  case 'ex':{if(V.ex===v){exOpen(false);break}V.ex=v;V.sel=null;const pk=$('#expick');
+    if(pk&&M()&&M().on()){pk.querySelectorAll('.pko').forEach(o=>o.setAttribute('aria-selected',o.dataset.v===v));M().roll($('#exlbl'),v==='all'?'Tüm gün':exLabel(v));setTimeout(()=>{exOpen(false);setTimeout(()=>{render(true);drawG(true)},330)},180)}
+    else{render(true);drawG(true)}break}
   case 'met':V.met=v;render(true);drawG(true);break;
   case 'pm':V.pm=v;V.sel=null;render(true);drawG(true);break;
   case 'pdy':V.pd=v;V.sel=null;render(true);drawG(true);break;
