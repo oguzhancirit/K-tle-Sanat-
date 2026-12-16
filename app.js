@@ -55,7 +55,7 @@ const M=()=>window.Motion||null;
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function mon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function pd(s){const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
-function guessWeek(){return Math.max(1,1+Math.round((mon(new Date())-new Date(2026,8,21))/(7*DAY)))}
+function guessWeek(){return Math.max(1,1+Math.round((mon(new Date())-new Date(2026,11,14))/(7*DAY)))}
 function fmtT(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function fmtClk(ms){const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+z:m+':'+z}
 function fmtDur(ms){const m=Math.round(ms/6e4);if(m<1)return '1 dk\'dan kısa';if(m<60)return m+' dk';return Math.floor(m/60)+' sa '+(m%60)+' dk'}
@@ -325,7 +325,7 @@ ${prs.length?`<div class="prs">${prs.map(t=>`<span>${I.star}Yeni rekor · ${t}</
 const DOFF={sali:1,persembe:3,pazar:6};
 const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
-function wStart(w){const a=S.cfg?pd(S.cfg.am):new Date(2026,8,21);const aw=S.cfg?S.cfg.aw:1;const d=new Date(a);d.setDate(d.getDate()+(w-aw)*7);return d}
+function wStart(w){const a=S.cfg?pd(S.cfg.am):new Date(2026,11,14);const aw=S.cfg?S.cfg.aw:1;const d=new Date(a);d.setDate(d.getDate()+(w-aw)*7);return d}
 function sDate(x){if(x.t0)return new Date(x.t0);const d=wStart(x.w);d.setDate(d.getDate()+DOFF[x.d]);return d}
 const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 function mlab(k,short){const a=k.split('-').map(Number);return short?AYK[a[1]-1]:AYL[a[1]-1]+' '+a[0]}
