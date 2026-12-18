@@ -32,7 +32,7 @@
 <script src="animations.js"></script>
 <script src="app.js"></script>
 <script>
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!document.querySelector('#layer .sheet')&&!document.querySelector('.wtop'))location.reload()})}
 </script>
 </body>
 </html>
