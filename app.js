@@ -184,6 +184,15 @@ function arc(r1,r2,a0,a1){
   const la=a1-a0>180?1:0;const A=p(r2,a0),B=p(r2,a1),C=p(r1,a1),D=p(r1,a0);
   return `M${A[0]} ${A[1]}A${r2} ${r2} 0 ${la} 1 ${B[0]} ${B[1]}L${C[0]} ${C[1]}A${r1} ${r1} 0 ${la} 0 ${D[0]} ${D[1]}Z`;
 }
+/* Plakada yazının hizasında dolanan ince beyaz şerit; iki yazının olduğu yerde kesilir. lt/lb: yazı uzunlukları. */
+const PR=88.5;
+function ringArcs(lt,lb){const pad=7,ht=lt/2/84*180/Math.PI+pad,hb=lb/2/93*180/Math.PI+pad;
+  const P=a=>{const t=a*Math.PI/180;return (PR*Math.cos(t)).toFixed(2)+' '+(PR*Math.sin(t)).toFixed(2)};
+  const A=(a,b)=>b>a?`M${P(a)}A${PR} ${PR} 0 ${b-a>180?1:0} 1 ${P(b)}`:'';
+  return [A(-90+ht,90-hb),A(90+hb,270-ht)]}
+function plateRing(lt,lb){const [r,l]=ringArcs(lt,lb);return `<g class="pring" fill="none" stroke="rgba(255,255,255,.78)" stroke-width="2.2" stroke-linecap="butt"><path d="${r}"/><path d="${l}"/></g>`}
+function fitPlateRing(){const sv=$('svg.plate');if(!sv)return;const a=sv.querySelector('.pt'),b=sv.querySelector('.pb'),g=sv.querySelectorAll('.pring path');
+  if(!a||!b||g.length<2||!a.getComputedTextLength)return;try{const lt=a.getComputedTextLength(),lb=b.getComputedTextLength();if(!lt||!lb)return;const [r,l]=ringArcs(lt,lb);g[0].setAttribute('d',r);g[1].setAttribute('d',l)}catch(e){}}
 function plateSvg(states,top,bottom){
   /* Döküm ağırlık plakası: dış dudak, düz yüz, kabartma yazı, yükseltilmiş göbek, halter deliği.
      Haftanın hareketleri yüzdeki ince halkada: yapılan gün renginde, sıradaki açık, atlanan boş. */
@@ -191,7 +200,7 @@ function plateSvg(states,top,bottom){
   const segs=states.map((s,i)=>{const a0=i*seg+gap/2,a1=(i+1)*seg-gap/2;
     if(s==='s')return `<path d="${arc(60,66,a0,a1)}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
     const f=s==='d'?'var(--day)':s==='c'?'rgba(242,240,235,.75)':'rgba(255,255,255,.07)';return `<path d="${arc(60,66,a0,a1)}" fill="${f}"/>`}).join('');
-  const T=(id,t,c,dy)=>`<text font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="${c}"${dy?` transform="translate(0 ${dy})"`:''}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(t)}</textPath></text>`;
+  const T=(id,t,c,dy,k)=>`<text${k?` class="${k}"`:''} font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="${c}"${dy?` transform="translate(0 ${dy})"`:''}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(t)}</textPath></text>`;
   return `<svg class="plate" viewBox="-124 -124 248 248" aria-hidden="true">
 <defs><radialGradient id="pf" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#222120"/><stop offset="1" stop-color="#121212"/></radialGradient>
 <path id="rt" d="M-84 0A84 84 0 0 1 84 0"/><path id="rb" d="M-93 0A93 93 0 0 0 93 0"/></defs>
@@ -201,8 +210,9 @@ function plateSvg(states,top,bottom){
 <path d="M-104 -46A114 114 0 0 1 46 -104" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-linecap="round"/>
 <circle r="103" fill="url(#pf)" stroke="#0b0b0b" stroke-width="2.5"/>
 <circle r="101" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
-${T('rt',top,'rgba(0,0,0,.65)',1)}${T('rt',top,'rgba(255,255,255,.6)')}
-${T('rb',bottom,'rgba(0,0,0,.65)',1)}${T('rb',bottom,'rgba(255,255,255,.6)')}
+${T('rt',top,'rgba(0,0,0,.65)',1)}${T('rt',top,'rgba(255,255,255,.6)',0,'pt')}
+${T('rb',bottom,'rgba(0,0,0,.65)',1)}${T('rb',bottom,'rgba(255,255,255,.6)',0,'pb')}
+${plateRing(String(top).length*10,String(bottom).length*10)}
 ${segs}
 <circle r="44" fill="#1d1c1b" stroke="#0b0b0b" stroke-width="2.5"/>
 <path d="M-38 -16A41 41 0 0 1 -16 -38" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-linecap="round"/>
@@ -506,6 +516,7 @@ function render(soft){
   const isNew=key!==lastKey,exNew=!isNew&&exKey!==lastEx;lastKey=key;lastEx=exKey;
   if(isNew&&!soft){clearTimeout(tt);$('#toasts').innerHTML=''}
   app.innerHTML=v;
+  if(V.v==='home'){requestAnimationFrame(fitPlateRing);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitPlateRing)}
   const tabbed=['home','prog','set'].includes(V.v);
   document.body.classList.toggle('hasTabs',tabbed);
   const tabs=$('#tabs');tabs.hidden=!tabbed;
