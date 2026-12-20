@@ -115,11 +115,16 @@ h2.h{font:800 28px/1 var(--disp);margin-bottom:10px}
 .clkw{display:grid;justify-items:center;line-height:1.1;text-align:center}
 .clkw small{font-size:13px;font-weight:600;opacity:.85}
 .clkw b{font:900 32px/1 var(--disp);letter-spacing:.02em}
-.segs{display:flex;gap:4px;margin:12px 0 18px}
-.segs i{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.2);transition:background-color .3s}
-.segs i.d{background:var(--on)}
-.segs i.c{background:color-mix(in srgb,var(--on) 55%,transparent)}
-.segs i.s{background:transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.28)}
+.segs{display:flex;gap:4px;margin:2px 0 8px}
+.segs .sg{flex:1;display:block;min-height:0;height:28px;padding:10px 0;border-radius:6px;background:none;color:inherit}
+.segs .sg::before{content:'';display:block;height:8px;border-radius:4px;background:rgba(0,0,0,.2);transition:background-color .3s,box-shadow .3s,transform .2s}
+.segs .sg.d::before{background:var(--on)}
+.segs .sg.c::before{background:color-mix(in srgb,var(--on) 55%,transparent)}
+.segs .sg.s::before{background:transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.28)}
+.segs .sg.cur::before{box-shadow:0 0 0 2px var(--on);transform:scaleY(1.25)}
+.segs .sg.cur.s::before{box-shadow:inset 0 0 0 2px rgba(0,0,0,.28),0 0 0 2px var(--on)}
+.segs .sg:active::before{transform:scaleY(1.6)}
+.segs .sg:focus-visible{outline-offset:0}
 .tag{font-weight:600;font-size:14px;opacity:.85;margin-bottom:4px}
 .exname{font:800 clamp(40px,11vw,66px)/.92 var(--disp)}
 .meta{margin-top:10px;font-weight:600;opacity:.92}
@@ -309,6 +314,7 @@ textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,Menlo,monospace;
 .sheet .opt .st{grid-row:1/span 2;grid-column:2;width:22px;height:22px}
 .sheet .opt.cur{color:var(--dayink)}
 .toasts{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;display:grid;justify-items:center;pointer-events:none;padding:0 16px}
+.toasts.top{top:calc(10px + env(safe-area-inset-top));bottom:auto!important}
 .hasTabs .toasts{bottom:calc(var(--tab) + 12px + env(safe-area-inset-bottom))}
 .toast{pointer-events:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;max-width:100%;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:600;min-height:52px}
 .toast.solo{padding-right:16px}

@@ -1,5 +1,5 @@
 /* Kütle Sanatı · çevrimdışı önbellek. Dosya eklenince SURUM artırılır. */
-const SURUM='ks-v5';
+const SURUM='ks-v6';
 const DOSYALAR=['./','index.html','style.css','app.js','animations.js','manifest.webmanifest',
 'vendor/anime-4.5.0.umd.min.js','vendor/countUp-2.10.1.umd.js','vendor/auto-animate-0.10.2.mjs',
 'icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',

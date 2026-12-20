@@ -249,7 +249,7 @@ ${ask}
 function work(){
   const x=ses(V.sid);if(!x){V.v='home';return home()}
   const pl=plan(x.d,x.w);const order=(x.order||pl.map(e=>e.id)).filter(id=>pl.some(p=>p.id===id));x.order=order;
-  const segs=order.map((id,i)=>{const en=x.ex&&x.ex[id];const c=en&&en.skip?'s':en&&en.done?'d':i===x.i?'c':'';return `<i class="${c}"></i>`}).join('');
+  const segs=order.map((id,i)=>{const en=x.ex&&x.ex[id];const c=en&&en.skip?'s':en&&en.done?'d':i===x.i?'c':'';const nm=(ALL.get(id)||{}).name||'';return `<button class="sg ${c}${i===x.i?' cur':''}" data-a="jump" data-v="${i}" aria-label="${esc(nm)}${i===x.i?' (şu an)':''}"${i===x.i?' aria-current="step"':''}></button>`}).join('');
   const head=`<div class="top"><button class="ico" style="background:rgba(0,0,0,.14)" data-a="menu" aria-label="${V.edit?'Düzenlemeyi bitir':'Menü'}">${V.edit?I.check:I.menu}</button><span class="clkw"><small>Hafta ${x.w} · ${P[x.d].name}${V.edit?' · düzenleme':''}</small><b id="clk" class="num">${x.t0?fmtClk((x.st==='live'?Date.now():(x.t1||Date.now()))-x.t0):'–:–'}</b></span><button class="tbtn num" data-a="list" aria-label="Hareket listesi">${order.filter(id=>exDone(x,id)).length}/${order.length}</button></div><div class="segs">${segs}</div>`;
   if(x.i<0||x.i>=order.length){
     return `<section class="wtop band" data-day="${x.d}"><div class="in">${head}<div class="alldone"><h2>Hepsi bitti</h2><p class="meta">${order.filter(id=>x.ex[id]&&x.ex[id].done).length} hareket yapıldı${order.some(id=>x.ex[id]&&x.ex[id].skip)?', atlananlar özette görünür':''}.</p></div></div></section>
@@ -460,7 +460,7 @@ function sheet(html){
 function confirmBox(t,p,ok,a,danger){sheet(`<h3>${t}</h3><p style="margin-bottom:12px">${p}</p><div class="btns two"><button class="soft" data-a="shclose">Vazgeç</button><button class="dk" style="${danger?'background:var(--bad);color:#fff':''}" data-a="${a}">${ok}</button></div>`)}
 let tt=null;
 function toast(m,un){
-  const host=$('#toasts');const rs=$('#rest');host.style.bottom=rs?`${rs.offsetHeight+12}px`:'';
+  const host=$('#toasts');const rs=$('#rest');const top=V.v==='work';host.classList.toggle('top',top);host.style.bottom=!top&&rs?`${rs.offsetHeight+12}px`:'';
   host.innerHTML=`<div class="toast ${un?'':'solo'}"><span>${esc(m)}</span>${un?'<button data-a="undo">Geri al</button>':''}</div>`;
   clearTimeout(tt);tt=setTimeout(()=>{host.innerHTML=''},un?5000:2600);
 }
@@ -560,6 +560,7 @@ document.addEventListener('focusin',ev=>{if(!isNumIn(ev.target))return;clearTime
 document.addEventListener('focusout',ev=>{if(!isNumIn(ev.target))return;kbT=setTimeout(()=>{if(!isNumIn(document.activeElement))document.body.classList.remove('kbd')},120)});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(isNumIn(document.activeElement))kbFit()});
 document.addEventListener('input',ev=>{if(ev.target.id!=='repin')return;const t=ev.target.value.replace(/[^0-9]/g,'').slice(0,3);if(t!==ev.target.value)ev.target.value=t;if(t!=='')V.rep=Math.min(100,Number(t))});
+document.addEventListener('pointerdown',ev=>{const h=$('#toasts');if(h&&h.firstChild&&!h.contains(ev.target)){clearTimeout(tt);h.innerHTML=''}});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,v=b.dataset.v;
