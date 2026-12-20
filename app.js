@@ -212,14 +212,14 @@ function abbr(names){
   out=out.map((a,i)=>out.some((b,j)=>b===a&&names[j]!==names[i])?full(names[i]):a);
   const seen={};return out.map(a=>{if(out.filter(b=>b===a).length<2)return a;seen[a]=(seen[a]||0)+1;return a+seen[a]});
 }
-const PLC={up:'#178A4C',eq:'#8d8a83',dn:'#A3162A',new:'#161616'};
+const PLC={up:'#86E0B0',eq:'#C9C5BC',dn:'#FF8A78'};
 function barbellSvg(items){
   const W=420,H=176,cy=92,ph=144,pw=32,gap=5,n=items.length;
   const total=items.reduce((a,t)=>a+(t.t==='sk'?14:pw)+gap,0)-gap;
   const x0=Math.max(56,Math.round((W-total)/2+16));let x=x0;
   const ab=abbr(items.map(t=>t.name));
-  const pl=items.map((t,i)=>{const sk=t.t==='sk';const w=sk?14:pw;const h=sk?96:ph;const y=cy-h/2;const fill=sk?'none':PLC[t.t]||PLC.new;
-    const lbl=sk?'':`<text x="${x+w/2}" y="${y+24}" text-anchor="middle" class="plt">${esc(ab[i])}</text>`;
+  const pl=items.map((t,i)=>{const sk=t.t==='sk';const w=sk?14:pw;const h=sk?96:ph;const y=cy-h/2;const fill=sk?'none':'#161616';const sc=PLC[t.t];
+    const lbl=sk?'':`${sc?`<rect x="${x+5}" y="${y+6}" width="${w-10}" height="7" rx="3.5" fill="${sc}"/>`:''}<text x="${x+w/2}" y="${y+34}" text-anchor="middle" class="plt">${esc(ab[i])}</text>`;
     const g=`<g class="pl"><title>${esc(t.name)}: ${t.t==='up'?'ağırlık arttı':t.t==='dn'?'ağırlık azaldı':t.t==='eq'?'ağırlık aynı':sk?'yapılmadı':'ilk kayıt'}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${sk?'rgba(0,0,0,.35)':'#0b0b0b'}" stroke-width="${sk?2:2.5}"/>${sk?'':`<rect x="${x+3}" y="${y+5}" width="3" height="${h-10}" rx="1.5" fill="rgba(255,255,255,.22)"/>`}${lbl}</g>`;
     x+=w+gap;return g}).join('');
   return `<svg class="bar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hareketler: yeşil ağırlık arttı, gri aynı, kırmızı azaldı">
