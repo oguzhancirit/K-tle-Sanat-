@@ -1,7 +1,7 @@
 /* Kütle Sanatı · çevrimdışı önbellek. Dosya eklenince SURUM artırılır. */
-const SURUM='ks-v8';
+const SURUM='ks-v9';
 /* index.html bu üç dosyayı ?v= ile çağırır; sürüm artınca aynı sayıyı burada da artır */
-const SV='?v=8';
+const SV='?v=9';
 const DOSYALAR=['./','index.html','style.css'+SV,'app.js'+SV,'animations.js'+SV,'manifest.webmanifest',
 'vendor/anime-4.5.0.umd.min.js','vendor/countUp-2.10.1.umd.js','vendor/auto-animate-0.10.2.mjs',
 'icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
