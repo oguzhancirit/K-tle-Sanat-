@@ -33,7 +33,7 @@
     if(rows.length)anim(rows,{opacity:[0,1],translateY:[10,0],duration:340,delay:stagger(40,{start:160}),ease:EASE});
     const plates=root.querySelectorAll('svg.bar .pl');
     if(plates.length)anim(plates,{translateX:[140,0],opacity:[0,1],duration:560,delay:stagger(90,{start:200}),ease:EASE});
-    const dn=root.querySelector('.dayname');if(dn)roll(dn);
+    const dn=root.querySelector('.dayname');if(dn&&dn.textContent!==lastDay){if(lastDay)roll(dn);lastDay=dn.textContent}
     const ck=root.querySelectorAll('.sck');
     if(ck.length){anim(ck,{scale:[0,1],duration:560,delay:stagger(60,{start:300}),ease:'outBack(2.6)'});
       anim([...ck].map(c=>c.querySelector('path')),{strokeDashoffset:[1,0],duration:280,delay:stagger(60,{start:460}),ease:'out(2)'})}
@@ -44,7 +44,8 @@
     }
   }
   /* Yuvarlanan yazı: harfler alttan yaylanarak gelir (eski metin yukarı çıkar) */
-  function roll(el,text){
+  let lastDay='';
+function roll(el,text){
     if(!el)return;const t=text==null?el.textContent:text;
     if(!on()||!A()){el.textContent=t;return}
     el.setAttribute('aria-label',t);

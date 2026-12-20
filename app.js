@@ -401,6 +401,7 @@ function drawG(anim){
   else{const line=pts.map(q=>`${X(q.i).toFixed(1)},${Y(q.v).toFixed(1)}`).join(' ');let len=0;for(let j=1;j<pts.length;j++)len+=Math.hypot(X(pts[j].i)-X(pts[j-1].i),Y(pts[j].v)-Y(pts[j-1].v));
     if(pts.length>1)g+=`<polygon class="area" style="fill:${col}" points="${X(pts[0].i).toFixed(1)},${H-B} ${line} ${X(pts[pts.length-1].i).toFixed(1)},${H-B}"/>`;
     g+=`<polyline class="ln" points="${line}" style="stroke:${lc};--len:${Math.ceil(len)+2}"/>`;
+    if(pts.length>1){const bq=pts.reduce((a,c)=>c.v>a.v?c:a,pts[0]);g+=`<circle class="best" cx="${X(bq.i).toFixed(1)}" cy="${Y(bq.v).toFixed(1)}" r="15" style="stroke:${lc}"/>`}
     pts.forEach(q=>{const sel=q.k===V.sel;g+=`<circle cx="${X(q.i).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="${sel?10:6}" style="fill:${sel?col:'var(--bg)'};stroke:${lc}" stroke-width="${sel?4:3}"/>`})}
   const sp=pts.find(q=>q.k===V.sel);
   if(sp){const t=`${fmtv(sp.v,met)} ${MET[met][1]}`;const bwid=Math.max(64,t.length*8.6+18);let bx=X(sp.i)-bwid/2;bx=Math.max(4,Math.min(W-R-bwid,bx));
@@ -419,7 +420,7 @@ function readout(g0){
   const open=m==='w'&&o.ses&&o.ses[0]?`<div class="btns"><button class="soft" data-a="sum" data-v="${o.ses[0].id}">Bu seansın özeti</button></div>`:'';
   $('#rd').innerHTML=`<span class="rh">${esc(name)} · ${per}</span><div class="rv"><b class="num">${fmtv(q.v,met)}</b><span class="mut" style="font-weight:600">${MET[met][1]}${met==='rep'&&m==='m'?' / seans':''}</span>${dl}</div><span class="rs num">${det}</span>${open}`;
   const f=pts[0],l=pts[pts.length-1],b=pts.reduce((a,c)=>c.v>a.v?c:a,pts[0]);const nm=c=>m==='w'?'hafta '+c.k:mlab(c.k,true);
-  $('#pst').innerHTML=pts.length>1?`<div class="stat3"><div><b class="num">${fmtv(f.v,met)}</b><span>ilk · ${nm(f)}</span></div><div><b class="num">${fmtv(l.v,met)}</b><span>son · ${nm(l)}</span></div><div><b class="num">${fmtv(b.v,met)}</b><span>en iyi · ${nm(b)}</span></div></div>`:'';
+  $('#pst').innerHTML=pts.length>1?`<p class="trail num"><span>${fmtv(f.v,met)}</span><small>${nm(f)}</small><i aria-hidden="true">→</i><span>${fmtv(l.v,met)}</span><small>${nm(l)}</small><em>en iyi ${fmtv(b.v,met)} · ${nm(b)}</em></p>`:'';
 }
 function pickAt(ev){const svg=$('#gchart');if(!svg||!GX)return;const r=svg.getBoundingClientRect();if(!r.width)return;const x=(ev.clientX-r.left)*GX.W/r.width;
   let best=null,bd=1e9;for(const q of GX.pts){const dd=Math.abs(GX.X(q.i)-x);if(dd<bd){bd=dd;best=q}}
