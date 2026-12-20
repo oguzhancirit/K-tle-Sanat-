@@ -202,13 +202,30 @@ ${segs}
 <circle r="15" fill="var(--day)" stroke="#0d0d0d" stroke-width="3"/>
 </svg>`;
 }
+/* Hareketin kısa adı: iki+ kelime → ilk ve son kelimenin baş harfi (Lateral Raise → LR); tek kelime → ilk iki harf (Squat → SQ). Aynı gün içinde çakışırsa uzatılır. */
+function abbr(names){
+  const up=t=>t.toUpperCase();
+  const ws=n=>String(n).replace(/\(.*?\)/g,'').split(/[\s\-]+/).filter(Boolean);
+  const base=n=>{const w=ws(n);return w.length>1?up(w[0][0]+w[w.length-1][0]):up(w[0].slice(0,2))};
+  const full=n=>{const w=ws(n);return w.length>1?up(w.map(x=>x[0]).join('')):up(w[0].slice(0,3))};
+  let out=names.map(base);
+  out=out.map((a,i)=>out.some((b,j)=>b===a&&names[j]!==names[i])?full(names[i]):a);
+  const seen={};return out.map(a=>{if(out.filter(b=>b===a).length<2)return a;seen[a]=(seen[a]||0)+1;return a+seen[a]});
+}
+const PLC={up:'#178A4C',eq:'#8d8a83',dn:'#A3162A',new:'#161616'};
 function barbellSvg(items){
-  const W=420,H=170,cy=92;let x=172;const pl=items.map(t=>{const h=t==='up'?150:t==='eq'?122:t==='dn'?104:78;const w=t==='sk'?10:18;
-    const g=`<g class="pl"><rect x="${x}" y="${cy-h/2}" width="${w}" height="${h}" rx="4" fill="${t==='sk'?'none':'#161616'}" stroke="${t==='sk'?'rgba(0,0,0,.35)':'#0b0b0b'}" stroke-width="2"/>${t==='up'?`<rect x="${x+5}" y="${cy-h/2+8}" width="${w-10}" height="${h-16}" rx="3" fill="var(--on)" opacity=".85"/>`:''}<rect x="${x+2}" y="${cy-h/2+4}" width="3" height="${h-8}" rx="1.5" fill="rgba(255,255,255,.14)"/></g>`;x+=w+5;return g}).join('');
-  return `<svg class="bar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+  const W=420,H=176,cy=92,ph=144,pw=32,gap=5,n=items.length;
+  const total=items.reduce((a,t)=>a+(t.t==='sk'?14:pw)+gap,0)-gap;
+  const x0=Math.max(56,Math.round((W-total)/2+16));let x=x0;
+  const ab=abbr(items.map(t=>t.name));
+  const pl=items.map((t,i)=>{const sk=t.t==='sk';const w=sk?14:pw;const h=sk?96:ph;const y=cy-h/2;const fill=sk?'none':PLC[t.t]||PLC.new;
+    const lbl=sk?'':`<text x="${x+w/2}" y="${y+24}" text-anchor="middle" class="plt">${esc(ab[i])}</text>`;
+    const g=`<g class="pl"><title>${esc(t.name)}: ${t.t==='up'?'ağırlık arttı':t.t==='dn'?'ağırlık azaldı':t.t==='eq'?'ağırlık aynı':sk?'yapılmadı':'ilk kayıt'}</title><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${sk?'rgba(0,0,0,.35)':'#0b0b0b'}" stroke-width="${sk?2:2.5}"/>${sk?'':`<rect x="${x+3}" y="${y+5}" width="3" height="${h-10}" rx="1.5" fill="rgba(255,255,255,.22)"/>`}${lbl}</g>`;
+    x+=w+gap;return g}).join('');
+  return `<svg class="bar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hareketler: yeşil ağırlık arttı, gri aynı, kırmızı azaldı">
 <rect x="0" y="${cy-6}" width="${W}" height="12" rx="3" fill="#2a2928"/><rect x="0" y="${cy-6}" width="${W}" height="3" fill="rgba(255,255,255,.25)"/>
-<rect x="150" y="${cy-22}" width="16" height="44" rx="3" fill="#161616"/>${pl}
-<ellipse cx="${(172+x)/2}" cy="${cy+82}" rx="${Math.max(40,(x-172)/2+20)}" ry="6" fill="rgba(0,0,0,.18)"/></svg>`;
+<rect x="${x0-22}" y="${cy-22}" width="16" height="44" rx="3" fill="#161616"/>${pl}
+<ellipse cx="${(x0+x)/2}" cy="${cy+82}" rx="${Math.max(40,(x-x0)/2+20)}" ry="6" fill="rgba(0,0,0,.18)"/></svg>`;
 }
 const RR=36,RC=2*Math.PI*RR;
 function dialSvg(){return `<svg viewBox="-44 -44 88 88" aria-hidden="true"><circle r="${RR}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/>
@@ -299,9 +316,9 @@ function summary(){
   const pl=plan(x.d,x.w);const order=(x.order||pl.map(e=>e.id));
   const rows=[];const bars=[];const prs=[];let sets=0,reps=0,vol=0,done=0,up=0;
   for(const id of order){const e=pl.find(p=>p.id===id);if(!e)continue;const en=x.ex&&x.ex[id];const pv=prev(id,x.w,x.d);
-    if(!en||!en.r.length){rows.push(`<li><span class="dt"></span><span>${esc(e.name)}</span><span class="ch mut">${en&&en.skip?'Atlandı':'Yapılmadı'}</span></li>`);bars.push('sk');continue}
+    if(!en||!en.r.length){rows.push(`<li><span class="dt"></span><span>${esc(e.name)}</span><span class="ch mut">${en&&en.skip?'Atlandı':'Yapılmadı'}</span></li>`);bars.push({t:'sk',name:e.name});continue}
     done++;sets+=en.r.length;reps+=en.r.reduce((a,b)=>a+b,0);en.r.forEach((r,i)=>{vol+=(num(setKg(en,i))||0)*r});
-    const c=cmp(en,pv,e.sets);if(c==='up')up++;bars.push(c==='up'?'up':c==='dn'?'dn':'eq');
+    const c=cmp(en,pv,e.sets);if(c==='up')up++;const pk=pv?Math.max(...pv.r.map((_,i)=>num(setKg(pv,i))||0)):null;const ck=maxKg(en);bars.push({t:pk==null?'new':ck>pk?'up':ck<pk?'dn':'eq',name:e.name});
     const rec=record(id,x.w,x.d);const mk=maxKg(en);if(rec!=null&&mk>rec)prs.push(`${esc(e.name)} ${fk(mk)} kg`);
     let ch='';if(c==='new')ch='İlk kayıt';else if(pv&&en.kg!==pv.kg)ch=`${fk(pv.kg)} → ${fk(en.kg)} kg`;else if(pv)ch=`${pv.r.slice(0,e.sets).join('/')} → ${en.r.slice(0,e.sets).join('/')}`;
     rows.push(`<li class="${c==='up'?'up':c==='dn'?'dn':c==='eq'?'eq':''}"><span class="dt"></span><span>${esc(e.name)}</span><span class="ch">${ch}</span><span class="sub num">${fk(en.kg)} kg · ${en.r.join(' / ')}${en.r.length>e.sets?' (ekstra dahil)':''}</span></li>`)}

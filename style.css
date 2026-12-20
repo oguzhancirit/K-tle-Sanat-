@@ -198,6 +198,7 @@ h2.h{font:800 28px/1 var(--disp);margin-bottom:10px}
 .prs span{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:999px;padding:6px 12px 6px 8px;font-weight:700;font-size:14px}
 .prs svg{width:18px;height:18px}
 svg.bar{width:100%;max-width:720px;margin:18px auto 0;height:auto}
+svg.bar .plt{font:800 15px/1 var(--disp);fill:#fff;letter-spacing:.02em}
 @media (max-width:640px){svg.bar{width:calc(100% + 36px);max-width:none;margin:18px -18px 0}}
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .figs div{display:grid}
