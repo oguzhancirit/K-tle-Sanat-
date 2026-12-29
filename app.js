@@ -68,7 +68,7 @@ const KB='kutle-sanati-son-yedek';
 let S={s:{},cfg:null};
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object'&&j.s)S={s:j.s||{},cfg:j.cfg||null}}catch(e){}
 function keep(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const V={v:'home',day:null,sid:null,edit:false,rep:null,repKey:'',ex:'incline',wkDraft:null,pd:null,pm:'w',fresh:null,met:'kg',sel:null,extra:null};
+const V={v:'home',day:null,sid:null,edit:false,rep:null,repKey:'',ex:'incline',wkDraft:null,pd:null,pm:'m',fresh:null,met:'kg',sel:null,extra:null};
 const setKg=(e,i)=>e&&Array.isArray(e.k)&&num(e.k[i])!=null?e.k[i]:e?e.kg:null;
 function setCmp(kg,r,pv,i){if(!pv||pv.r[i]==null)return 'new';const pk=setKg(pv,i);if(kg>pk)return 'up';if(kg<pk)return 'dn';return r>pv.r[i]?'up':r<pv.r[i]?'dn':'eq'}
 const CMPL={up:'geçen haftadan iyi',eq:'geçen haftayla aynı',dn:'geçen haftanın altında',new:'karşılaştırma yok'};
