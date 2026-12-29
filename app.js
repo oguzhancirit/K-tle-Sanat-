@@ -94,12 +94,16 @@ function prev(id,w,d){
   return best;
 }
 const maxKg=e=>Math.max(...e.r.map((_,i)=>num(setKg(e,i))||0));
+const topKg=(e,n)=>Math.max(...e.r.slice(0,n||e.r.length).map((_,i)=>num(setKg(e,i))||0));
+const eVol=e=>e.r.reduce((a,r,i)=>a+r*(num(setKg(e,i))||0),0);
+/* "20 kg × 6 / 5 · 10 kg × 5": ardışık aynı kilolu setler gruplanır */
+function fmtSets(e){const g=[];e.r.forEach((r,i)=>{const k=setKg(e,i);const l=g[g.length-1];if(l&&l.k===k)l.r.push(r);else g.push({k,r:[r]})});return g.map(o=>`${fk(o.k)} kg × ${o.r.join(' / ')}`).join(' · ')}
 function record(id,w,d){let m=null;const di=DAYS.indexOf(d);for(const x of Object.values(S.s)){if(!x||x.del||!before(x,w,di))continue;const e=x.ex&&x.ex[id];if(!e||!Array.isArray(e.r)||!e.r.length)continue;const k=maxKg(e);if(m==null||k>m)m=k}return m}
 function cmp(cur,pv,sets){
   if(!cur||!cur.r||!cur.r.length||num(cur.kg)==null)return 'none';
   if(!pv)return 'new';
-  if(cur.kg>pv.kg)return 'up';if(cur.kg<pv.kg)return 'dn';
-  const a=cur.r.slice(0,sets).reduce((s,v)=>s+v,0),b=pv.r.slice(0,sets).reduce((s,v)=>s+v,0);
+  const ck=maxKg(cur),pk=maxKg(pv);if(ck>pk)return 'up';if(ck<pk)return 'dn';
+  const a=eVol(cur),b=eVol(pv);
   return a>b?'up':a<b?'dn':'eq';
 }
 function suggest(){
@@ -265,7 +269,7 @@ function home(){
   else btn=`<button class="go" data-a="start"><span>Başla</span>${I.play}</button>`;
   const ask=!S.cfg?`<div class="card" style="background:rgba(0,0,0,.16);color:inherit"><p style="font-weight:600">Programın kaçıncı haftasındasın?</p><div class="r"><button class="ico" style="background:rgba(0,0,0,.18)" data-a="wk" data-v="-1" aria-label="Bir hafta geri">${I.minus}</button><b class="big num">${curWeek()}</b><button class="ico" style="background:rgba(0,0,0,.18)" data-a="wk" data-v="1" aria-label="Bir hafta ileri">${I.plus}</button><button class="tbtn" style="background:var(--on);color:var(--day);padding:0 18px" data-a="wkok">Kaydet</button></div></div>`:'';
   const order=pl.map(e=>{const pv=prev(e.id,w,d);const en=x&&x.ex&&x.ex[e.id];const has=en&&en.r&&en.r.length;
-    const t=has?`bugün ${fk(en.kg)} kg · ${en.r.join(' / ')}`:en&&en.skip?'atlandı':pv?`son ${fk(pv.kg)} kg`:'';
+    const t=has?`bugün ${fmtSets(en)}`:en&&en.skip?'atlandı':pv?`son ${fmtSets(pv)}`:'';
     return `<li class="${has?'dn':''}">${has?`<i class="sck" aria-hidden="true"><svg viewBox="0 0 20 20"><path pathLength="1" d="M5.8 10.4l2.8 2.8L14.4 7.4"/></svg></i>`:''}<span class="nm">${esc(e.name)}${e.tag?` <span class="mut">· ${esc(e.tag)}</span>`:''}</span><span class="t num">${e.sets} × ${e.reps}</span><span class="ln2 num">${restTxt(e.rest)} dinlenme${t?' · '+t:''}</span></li>`}).join('');
   const wk=DAYS.map(k=>{const xx=ses(sid(w,k));const done=isDone(w,k);const lv=xx&&xx.st==='live';
     return `<button class="wd ${done?'fin':''} ${lv?'lv':''} ${k===d?'sel':''}" style="--dc:${DCOL[k]};--oc:${DON[k]}" data-a="pick" data-v="${k}" aria-pressed="${k===d}"><span class="dot">${done?I.check:''}</span><span class="lb">${P[k].name}</span><span class="sm">${done&&xx.t0&&xx.t1?fmtDur(xx.t1-xx.t0):done?'tamam':lv?'sürüyor':'sırada'}</span></button>`}).join('');
@@ -292,7 +296,7 @@ function work(){
 <section class="band" data-day="${x.d}"><div class="in"><button class="primary" data-a="finish">Seansı kapat</button><div class="row3"><button data-a="undo">Geri al</button><button data-a="list">Hareketler</button><button data-a="home">Ana ekran</button></div></div></section>${restHtml(x)}`;
   }
   const e=pl.find(p=>p.id===order[x.i]);const en=ent(x,e.id);const pv=prev(e.id,x.w,x.d);
-  const kgv=num(en.kg)!=null?en.kg:pv?setKg(pv,pv.r.length-1):null;
+  const kgv=num(en.kg)!=null?en.kg:pv?topKg(pv,e.sets):null;
   const n=en.r.length;const rows=[];const extraOpen=V.extra===x.id+'|'+e.id;const curRow=n<e.sets||extraOpen;const total=Math.max(e.sets,curRow?n+1:n);
   const pvs=i=>pv&&pv.r[i]!=null?`${fk(setKg(pv,i))} kg × ${pv.r[i]}`:null;
   const pvLbl=pv?(pv.w===x.w-1?'Geçen hafta':pv.w===x.w?'Önceki':'Hafta '+pv.w):'';
@@ -310,10 +314,10 @@ function work(){
   else primary=`<button class="primary" id="pbtn" data-a="next">${order.filter(id=>!exDone(x,id)&&id!==e.id).length?'Sonraki hareket':'Hareketleri bitir'}</button>`;
   if(planDone&&!extraOpen)row=`<button data-a="undo">Geri al</button><button data-a="extra">+ Ekstra set</button><button data-a="list">Hareketler</button>`;
   else row=`<button data-a="undo">Geri al</button><button data-a="later">Sona al</button>${n>0?`<button data-a="enough">Yeter, geç</button>`:`<button data-a="skip">Atla</button>`}`;
-  const pvk=pv?setKg(pv,pv.r.length-1):null;
-  const kgNote=pv&&kgv!=null?`<p class="kgnote num">${pv.w===x.w-1?`Geçen hafta ${fk(pvk)} kg`:`En son ${fk(pvk)} kg (hafta ${pv.w})`}${kgv!==pvk?` · bugün <span class="${kgv>pvk?'up':'dn'}">${kgv>pvk?'+':'−'}${fk(Math.abs(kgv-pvk))} kg</span>`:' · bugün aynı'}</p>`:'';
+  const pvk=pv?(pv.r[n]!=null?setKg(pv,n):topKg(pv,e.sets)):null;
+  const kgNote=pv&&kgv!=null?`<p class="kgnote num">${pv.w===x.w-1?`Geçen hafta ${pv.r[n]!=null?(n<e.sets?'set '+(n+1):'bu ekstra set'):'en yüksek'}: ${fk(pvk)} kg`:`En son ${fk(pvk)} kg (hafta ${pv.w})`}${kgv!==pvk?` · bugün <span class="${kgv>pvk?'up':'dn'}">${kgv>pvk?'+':'−'}${fk(Math.abs(kgv-pvk))} kg</span>`:' · bugün aynı'}</p>`:'';
   const nxi=order.findIndex((id,j)=>j>x.i&&!exDone(x,id));const nxj=nxi>=0?nxi:order.findIndex((id,j)=>j!==x.i&&!exDone(x,id));const nxt=nxj>=0?pl.find(p=>p.id===order[nxj]):null;
-  const lastTxt=pv?`<span>${pv.w===x.w-1?'Geçen hafta':pv.w===x.w?'Bu hafta':'Hafta '+pv.w}</span><b class="num">${fk(pv.kg)} kg · ${pv.r.join(' / ')}</b>`:`<span>İlk kayıt</span><b>Geçmiş yok</b>`;
+  const lastTxt=pv?`<span>${pv.w===x.w-1?'Geçen hafta':pv.w===x.w?'Bu hafta':'Hafta '+pv.w}</span><b class="num">${fmtSets(pv)}</b>`:`<span>İlk kayıt</span><b>Geçmiş yok</b>`;
   return `<section class="wtop band" data-day="${x.d}"><div class="in">${head}
 ${e.tag?`<div class="tag">${esc(e.tag)}</div>`:''}<h1 class="exname">${esc(e.name)}</h1>
 <p class="meta num">${e.sets} × ${e.reps} · ${restTxt(e.rest)} dinlenme</p>
@@ -339,8 +343,8 @@ function summary(){
     done++;sets+=en.r.length;reps+=en.r.reduce((a,b)=>a+b,0);en.r.forEach((r,i)=>{vol+=(num(setKg(en,i))||0)*r});
     const c=cmp(en,pv,e.sets);if(c==='up')up++;const pk=pv?Math.max(...pv.r.map((_,i)=>num(setKg(pv,i))||0)):null;const ck=maxKg(en);bars.push({t:pk==null?'new':ck>pk?'up':ck<pk?'dn':'eq',name:e.name});
     const rec=record(id,x.w,x.d);const mk=maxKg(en);if(rec!=null&&mk>rec)prs.push(`${esc(e.name)} ${fk(mk)} kg`);
-    let ch='';if(c==='new')ch='İlk kayıt';else if(pv&&en.kg!==pv.kg)ch=`${fk(pv.kg)} → ${fk(en.kg)} kg`;else if(pv)ch=`${pv.r.slice(0,e.sets).join('/')} → ${en.r.slice(0,e.sets).join('/')}`;
-    rows.push(`<li class="${c==='up'?'up':c==='dn'?'dn':c==='eq'?'eq':''}"><span class="dt"></span><span>${esc(e.name)}</span><span class="ch">${ch}</span><span class="sub num">${fk(en.kg)} kg · ${en.r.join(' / ')}${en.r.length>e.sets?' (ekstra dahil)':''}</span></li>`)}
+    let ch='';if(c==='new')ch='İlk kayıt';else if(pv&&maxKg(en)!==maxKg(pv))ch=`${fk(maxKg(pv))} → ${fk(maxKg(en))} kg`;else if(pv)ch=`${pv.r.join('/')} → ${en.r.join('/')}`;
+    rows.push(`<li class="${c==='up'?'up':c==='dn'?'dn':c==='eq'?'eq':''}"><span class="dt"></span><span>${esc(e.name)}</span><span class="ch">${ch}</span><span class="sub num">${fmtSets(en)}${en.r.length>e.sets?' (ekstra dahil)':''}</span></li>`)}
   const dur=x.t0&&x.t1?fmtDur(x.t1-x.t0):null;
   return `<section class="sum band" data-day="${x.d}"><div class="in">
 <div class="top"><button class="ico" style="background:rgba(0,0,0,.14)" data-a="home" aria-label="Ana ekran">${I.back}</button><span class="num" style="font-weight:700">Hafta ${x.w}</span></div>
@@ -615,7 +619,7 @@ document.addEventListener('click',ev=>{
   case 'start':audioOn();startDay();break;
   case 'resume':{const l=liveSes();if(l){openSes(l.id);V.edit=false;V.v='work';render();scrollTo(0,0)}break}
   case 'sum':openSes(v);sheet('');V.v='sum';render();scrollTo(0,0);break;
-  case 'kg':{if(!x)break;const id=x.order[x.i];const en=ent(x,id);const cur=readKg()??(prev(id,x.w,x.d)||{}).kg??0;en.kg=Math.max(0,Math.round((cur+Number(v))*100)/100);save(x);render(true);M()&&M().bump($('#kgin'));buzz(6);break}
+  case 'kg':{if(!x)break;const id=x.order[x.i];const en=ent(x,id);const cur=readKg()??(p=>p?maxKg(p):0)(prev(id,x.w,x.d));en.kg=Math.max(0,Math.round((cur+Number(v))*100)/100);save(x);render(true);M()&&M().bump($('#kgin'));buzz(6);break}
   case 'rep':{V.rep=Math.max(0,Math.min(100,(V.rep||0)+Number(v)));const ri=$('#repin');if(ri)ri.value=V.rep;M()&&M().bump(ri);buzz(6);break}
   case 'setdone':{if(!x)break;audioOn();const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);const kg=readKg();
     if(kg==null){toast('Önce ağırlığı yaz (vücut ağırlığı için 0)');M()&&M().shake($('#kgbox'));buzz([40,40,40]);$('#kgin').focus();break}
@@ -634,7 +638,7 @@ document.addEventListener('click',ev=>{
   case 'undo':undo();break;
   case 'r30':if(x&&x.rest){x.rest.min+=30;x.rest.max+=30;save(x);audioOn();scheduleBeep(x.rest.min-(Date.now()-x.rest.t0)/1000);readySeen=0;tick()}break;
   case 'rclose':if(x){x.rest=null;scheduleBeep(0);save(x);render(true)}break;
-  case 'list':{if(!x)break;const pl=plan(x.d,x.w);sheet(`<h3>Hareketler</h3>${x.order.map((id,i)=>{const e=pl.find(p=>p.id===id);const en=x.ex[id];const dn=en&&en.r&&en.r.length;const st=en&&en.skip?'atlandı':dn?`${fk(en.kg)} kg · ${en.r.join(' / ')}`:'bekliyor';return `<button class="opt ${i===x.i?'cur':''}" data-a="jump" data-v="${i}">${esc(e?e.name:id)}<small>${e?e.sets+' × '+e.reps+' · ':''}${st}</small><span class="st">${en&&en.done?I.check:''}</span></button>`}).join('')}`);break}
+  case 'list':{if(!x)break;const pl=plan(x.d,x.w);sheet(`<h3>Hareketler</h3>${x.order.map((id,i)=>{const e=pl.find(p=>p.id===id);const en=x.ex[id];const dn=en&&en.r&&en.r.length;const st=en&&en.skip?'atlandı':dn?fmtSets(en):'bekliyor';return `<button class="opt ${i===x.i?'cur':''}" data-a="jump" data-v="${i}">${esc(e?e.name:id)}<small>${e?e.sets+' × '+e.reps+' · ':''}${st}</small><span class="st">${en&&en.done?I.check:''}</span></button>`}).join('')}`);break}
   case 'jump':if(x){act(x,y=>{y.i=Number(v);const en=ent(y,y.order[y.i]);if(en.skip)en.skip=false});V.repKey='';V.extra=null;sheet('');scrollTo(0,0)}break;
   case 'menu':if(!x)break;if(V.edit){V.edit=false;V.v='sum';render();scrollTo(0,0);break}
     sheet(`<h3>Seans</h3><button class="opt" data-a="home">Ana ekrana dön<small>Seans açık kalır, süre işler</small></button><button class="opt" data-a="earlyfin">Bugünü bitir<small>Kalan hareketler yapılmadı olarak kalır</small></button><button class="opt danger" data-a="cancel">Antrenmanı iptal et<small>Bu seansın kayıtları silinir</small></button>`);break;
