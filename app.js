@@ -12,6 +12,10 @@ const P={
   ['front','Ön Omuz Açış',2,15,'S'],['shrug','Shrug',2,10,'S'],['legcurl','Lying Leg Curl',2,15,'S']]}
 };
 const ARM=[['kol-pushdown','Pushdown'],['kol-incurl','Incline Dumbbell Curl'],['kol-hammer','Hammer Curl'],['kol-ohe','Overhead Extension']];
+/* 3. haftadan itibaren Pazar kol hareketi her hafta değişir: tek hafta arka kol, çift hafta ön kol */
+const ARM_FROM=3;
+const ARM2=[['kol-kickback','Cable Kickback'],['kol-cablecurl','Cable Bar Biceps Curl']];
+const armOf=w=>w>=ARM_FROM?ARM2[((w-1)%2+2)%2]:ARM[((w-1)%4+4)%4];
 const REST={L:[180,300],S:[60,120]};
 const DAYS=['sali','persembe','pazar'];
 const DCOL={sali:'var(--red)',persembe:'var(--blue)',pazar:'var(--yel)'};
@@ -22,10 +26,10 @@ const CC_FROM=3;
 function plan(d,w){
   const a=P[d].ex.map(e=>({id:e[0],name:e[1],sets:e[2],reps:e[3],rest:REST[e[4]],tag:e[5]||''}));
   if(d==='persembe'&&w>=CC_FROM){const i=a.findIndex(e=>e.id==='incurl2');if(i>=0)a[i]={id:'cablecurl',name:'Cable Bar Biceps Curl',sets:2,reps:8,rest:REST.S,tag:''}}
-  if(d==='pazar'){const r=ARM[((w-1)%4+4)%4];a.push({id:r[0],name:r[1],sets:2,reps:8,rest:REST.S,tag:'Kol rotasyonu'})}
+  if(d==='pazar'){const r=armOf(w);a.push({id:r[0],name:r[1],sets:2,reps:8,rest:REST.S,tag:'Kol rotasyonu'})}
   return a;
 }
-const ALL=(()=>{const m=new Map();for(const d of DAYS)for(const e of plan(d,1).concat(d==='persembe'?plan(d,CC_FROM):[],d==='pazar'?ARM.slice(1).map((r,i)=>plan('pazar',i+2).slice(-1)[0]):[])){if(!m.has(e.id))m.set(e.id,{...e,d})}return m})();
+const ALL=(()=>{const m=new Map();for(const d of DAYS)for(const e of plan(d,1).concat(d==='persembe'?plan(d,CC_FROM):[],d==='pazar'?[2,3,4,ARM_FROM,ARM_FROM+1].map(k=>plan('pazar',k).slice(-1)[0]):[])){if(!m.has(e.id))m.set(e.id,{...e,d})}return m})();
 function exLabel(id){const e=ALL.get(id);if(!e)return id;if(id==='incurl1')return 'Incline Curl (1)';if(id==='incurl2')return 'Incline Curl (2)';if(id.startsWith('kol-'))return 'Kol · '+e.name;return e.name}
 
 /* ---------- icons ---------- */
@@ -75,6 +79,11 @@ try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object
   if(x.ex&&x.ex.incurl2&&!x.ex.cablecurl){x.ex.cablecurl=x.ex.incurl2;delete x.ex.incurl2;c=true}
   if(Array.isArray(x.order)){const o=x.order.map(id=>id==='incurl2'?'cablecurl':id);if(!o.includes('cablecurl'))o.push('cablecurl');if(o.join()!==x.order.join()){x.order=o;c=true}}
   if(c){x.u=Date.now();ch=true}}
+  for(const x of Object.values(S.s)){if(!x||x.d!=='pazar'||!(x.w>=ARM_FROM))continue;const nw=armOf(x.w)[0];let c=false;
+    for(const [old] of ARM){if(x.ex&&x.ex[old]&&!x.ex[nw]){x.ex[nw]=x.ex[old];delete x.ex[old];c=true}
+      if(Array.isArray(x.order)&&x.order.includes(old)){x.order=x.order.map(id=>id===old?nw:id);c=true}}
+    if(Array.isArray(x.order)&&!x.order.includes(nw)){x.order.push(nw);c=true}
+    if(c){x.u=Date.now();ch=true}}
   if(ch)try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}})();
 function keep(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 const V={v:'home',day:null,sid:null,edit:false,rep:null,repKey:'',ex:'incline',wkDraft:null,pd:null,pm:'m',fresh:null,met:'kg',sel:null,extra:null};
