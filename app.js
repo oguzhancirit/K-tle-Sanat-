@@ -313,6 +313,7 @@ function work(){
   if(!planDone||extraOpen)primary=`<button class="primary" id="pbtn" data-a="setdone">${V.edit?'Seti kaydet':'Seti bitir'}</button>`;
   else primary=`<button class="primary" id="pbtn" data-a="next">${order.filter(id=>!exDone(x,id)&&id!==e.id).length?'Sonraki hareket':'Hareketleri bitir'}</button>`;
   if(planDone&&!extraOpen)row=`<button data-a="undo">Geri al</button><button data-a="extra">+ Ekstra set</button><button data-a="list">Hareketler</button>`;
+  else if(extraOpen)row=`<button data-a="undo">Geri al</button><button data-a="noextra">Vazgeç</button><button data-a="next">Hareketi bitir</button>`;
   else row=`<button data-a="undo">Geri al</button><button data-a="later">Sona al</button>${n>0?`<button data-a="enough">Yeter, geç</button>`:`<button data-a="skip">Atla</button>`}`;
   const pvk=pv?(pv.r[n]!=null?setKg(pv,n):topKg(pv,e.sets)):null;
   const kgNote=pv&&kgv!=null?`<p class="kgnote num">${pv.w===x.w-1?`Geçen hafta ${pv.r[n]!=null?(n<e.sets?'set '+(n+1):'bu ekstra set'):'en yüksek'}: ${fk(pvk)} kg`:`En son ${fk(pvk)} kg (hafta ${pv.w})`}${kgv!==pvk?` · bugün <span class="${kgv>pvk?'up':'dn'}">${kgv>pvk?'+':'−'}${fk(Math.abs(kgv-pvk))} kg</span>`:' · bugün aynı'}</p>`:'';
@@ -623,13 +624,14 @@ document.addEventListener('click',ev=>{
   case 'rep':{V.rep=Math.max(0,Math.min(100,(V.rep||0)+Number(v)));const ri=$('#repin');if(ri)ri.value=V.rep;M()&&M().bump(ri);buzz(6);break}
   case 'setdone':{if(!x)break;audioOn();const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);const kg=readKg();
     if(kg==null){toast('Önce ağırlığı yaz (vücut ağırlığı için 0)');M()&&M().shake($('#kgbox'));buzz([40,40,40]);$('#kgin').focus();break}
-    act(x,y=>{const en=ent(y,id);const old=num(en.kg)!=null?en.kg:kg;const kk=Array.isArray(en.k)?en.k.slice(0,en.r.length):[];while(kk.length<en.r.length)kk.push(old);en.k=kk.map(v=>num(v)!=null?v:old);en.k.push(kg);en.kg=kg;en.r.push(V.rep);en.skip=false;V.fresh=y.id+'|'+id+'|'+(en.r.length-1);if(en.r.length>=e.sets)en.done=true;
+    act(x,y=>{const en=ent(y,id);const old=num(en.kg)!=null?en.kg:kg;const kk=Array.isArray(en.k)?en.k.slice(0,en.r.length):[];while(kk.length<en.r.length)kk.push(old);en.k=kk.map(v=>num(v)!=null?v:old);en.k.push(kg);en.kg=kg;en.r.push(V.rep);en.skip=false;V.fresh=y.id+'|'+id+'|'+(en.r.length-1);V.extra=null;if(en.r.length>=e.sets)en.done=true;
       if(!V.edit&&y.st==='live')y.rest={t0:Date.now(),min:e.rest[0],max:e.rest[1]}},null);
     V.extra=null;buzz(25);
     if(!V.edit&&x.st==='live')scheduleBeep(e.rest[0]);
     const en=x.ex[id];toast(`${en.r.length>e.sets?'Ekstra set':'Set '+en.r.length} kaydedildi`,true);break}
   case 'delset':{if(!x)break;const id=x.order[x.i];const e=plan(x.d,x.w).find(p=>p.id===id);act(x,y=>{const en=ent(y,id);en.r.splice(Number(v),1);if(Array.isArray(en.k))en.k.splice(Number(v),1);en.done=en.r.length>=e.sets},'Set silindi');V.repKey='';render(true);break}
   case 'extra':if(!x)break;V.extra=x.id+'|'+x.order[x.i];V.repKey='';render(true);break;
+  case 'noextra':V.extra=null;V.repKey='';render();break;
   case 'next':{if(!x)break;act(x,y=>{const en=ent(y,y.order[y.i]);if(en.r.length)en.done=true;y.i=nextIdx(y)});V.repKey='';V.extra=null;render();scrollTo(0,0);break}
   case 'enough':{if(!x)break;act(x,y=>{ent(y,y.order[y.i]).done=true;y.i=nextIdx(y)},'Sonraki harekete geçildi');scrollTo(0,0);break}
   case 'skip':{if(!x)break;const nm=ALL.get(x.order[x.i]).name;act(x,y=>{const en=ent(y,y.order[y.i]);en.skip=true;y.i=nextIdx(y)},nm+' atlandı');scrollTo(0,0);break}
