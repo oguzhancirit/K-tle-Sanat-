@@ -17,12 +17,15 @@ const DAYS=['sali','persembe','pazar'];
 const DCOL={sali:'var(--red)',persembe:'var(--blue)',pazar:'var(--yel)'};
 const DHEX={sali:'#D3263A',persembe:'#1E4FD6',pazar:'#F5C400'};
 const DON={sali:'#fff',persembe:'#fff',pazar:'#141413'};
+/* Perşembe ikinci Incline Curl, 3. haftadan itibaren Cable Bar Biceps Curl */
+const CC_FROM=3;
 function plan(d,w){
   const a=P[d].ex.map(e=>({id:e[0],name:e[1],sets:e[2],reps:e[3],rest:REST[e[4]],tag:e[5]||''}));
+  if(d==='persembe'&&w>=CC_FROM){const i=a.findIndex(e=>e.id==='incurl2');if(i>=0)a[i]={id:'cablecurl',name:'Cable Bar Biceps Curl',sets:2,reps:8,rest:REST.S,tag:''}}
   if(d==='pazar'){const r=ARM[((w-1)%4+4)%4];a.push({id:r[0],name:r[1],sets:2,reps:8,rest:REST.S,tag:'Kol rotasyonu'})}
   return a;
 }
-const ALL=(()=>{const m=new Map();for(const d of DAYS)for(const e of plan(d,1).concat(d==='pazar'?ARM.slice(1).map((r,i)=>plan('pazar',i+2).slice(-1)[0]):[])){if(!m.has(e.id))m.set(e.id,{...e,d})}return m})();
+const ALL=(()=>{const m=new Map();for(const d of DAYS)for(const e of plan(d,1).concat(d==='persembe'?plan(d,CC_FROM):[],d==='pazar'?ARM.slice(1).map((r,i)=>plan('pazar',i+2).slice(-1)[0]):[])){if(!m.has(e.id))m.set(e.id,{...e,d})}return m})();
 function exLabel(id){const e=ALL.get(id);if(!e)return id;if(id==='incurl1')return 'Incline Curl (1)';if(id==='incurl2')return 'Incline Curl (2)';if(id.startsWith('kol-'))return 'Kol · '+e.name;return e.name}
 
 /* ---------- icons ---------- */
@@ -67,6 +70,12 @@ const K='kutle-sanati-defter';
 const KB='kutle-sanati-son-yedek';
 let S={s:{},cfg:null};
 try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&typeof j==='object'&&j.s)S={s:j.s||{},cfg:j.cfg||null}}catch(e){}
+/* Geçiş: 3. haftadan itibaren Perşembe seanslarında ikinci curl kaydı cablecurl'e taşınır; eski haftalar olduğu gibi kalır */
+(()=>{let ch=false;for(const x of Object.values(S.s)){if(!x||x.d!=='persembe'||!(x.w>=CC_FROM))continue;let c=false;
+  if(x.ex&&x.ex.incurl2&&!x.ex.cablecurl){x.ex.cablecurl=x.ex.incurl2;delete x.ex.incurl2;c=true}
+  if(Array.isArray(x.order)){const o=x.order.map(id=>id==='incurl2'?'cablecurl':id);if(!o.includes('cablecurl'))o.push('cablecurl');if(o.join()!==x.order.join()){x.order=o;c=true}}
+  if(c){x.u=Date.now();ch=true}}
+  if(ch)try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}})();
 function keep(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 const V={v:'home',day:null,sid:null,edit:false,rep:null,repKey:'',ex:'incline',wkDraft:null,pd:null,pm:'m',fresh:null,met:'kg',sel:null,extra:null};
 const setKg=(e,i)=>e&&Array.isArray(e.k)&&num(e.k[i])!=null?e.k[i]:e?e.kg:null;
